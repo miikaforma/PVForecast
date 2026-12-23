@@ -7,3 +7,5 @@ obj/
 /artifacts/
 *.pdf
 calibration.json
+
+Logs/

@@ -1,0 +1,43 @@
+version: '3.8'
+services:
+  pv-forecast:
+    image: miikaforma/pv-forecast:latest
+    volumes:
+      - type: bind
+        source: ./Logs
+        target: /app/Logs
+    # Could also just override the appsettings.json inside the container
+    #  - ./appsettings.json:/app/appsettings.json
+    # The API has no login. energyapp reads the tables directly, so publish it
+    # only if something else needs it, and keep it inside the home network.
+    # ports:
+    #   - 5270:8080
+    environment:
+      TZ: 'Europe/Helsinki'
+      TIMESCALEDB__CONNECTIONSTRING: 'Host=timescaledb;Port=5432;Username=pvforecast;Password=CHANGEME;Database=electricity'
+      SITE__LATITUDE: '61.50'
+      SITE__LONGITUDE: '23.76'
+      SITE__PANELQTY: '20'
+      SITE__PANELOUTPUTW: '400'
+      SITE__SLOPE: '30'
+      SITE__AZIMUTH: '180'
+      # SITE__INVERTERCAPACITYKW: '8'
+      # SITE__SYSTEMLOSSPERCENT: '8'
+      # SITE__PANELHEIGHT: '5'
+      # From calibration.json (PVForecast.Backtest --save); leave out to use the site values.
+      CALIBRATION__ENABLED: 'true'
+      CALIBRATION__SYSTEMLOSSPERCENT: '8'
+      CALIBRATION__SLOPE: '30'
+      CALIBRATION__AZIMUTH: '180'
+      CALIBRATION__HORIZON: '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0'
+      SERILOG__MINIMUMLEVEL__DEFAULT: 'Information' # Verbose, Debug, Information, Warning, Error, Fatal
+      SERILOG__MINIMUMLEVEL__OVERRIDE__MICROSOFT: 'Warning'
+      SERILOG__MINIMUMLEVEL__OVERRIDE__SYSTEM: 'Warning'
+    deploy:
+      mode: replicated
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+        max_attempts: 3
+        window: 120s

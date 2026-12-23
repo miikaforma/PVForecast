@@ -20,6 +20,8 @@ The API description is at `/openapi/v1.json`. There is no login: keep the servic
 
 ## Setup
 
+For a production install with Docker Compose see [docs/production-install.md](docs/production-install.md).
+
 1. The tables belong to `energyapp` (migration `20261223000000_pv_forecast`): run `npx prisma migrate deploy` there.
    Then create a login for the service in `psql`. It can only touch the forecast tables:
 

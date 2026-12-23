@@ -5,9 +5,13 @@ using PVForecast.Forecasting;
 using PVForecast.Settings;
 using PVForecast.Storage;
 using PVForecast.Weather;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
+
+// Console and daily log files, configured in the "Serilog" section (appsettings.json or SERILOG__ variables).
+services.AddSerilog((_, logger) => logger.ReadFrom.Configuration(builder.Configuration));
 
 services.AddOptions<SiteSettings>().BindConfiguration(SiteSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
 services.AddOptions<CalibrationSettings>().BindConfiguration(CalibrationSettings.SectionName).ValidateDataAnnotations().ValidateOnStart();
